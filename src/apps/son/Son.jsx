@@ -14,7 +14,7 @@ import {
 import { MiniTimeline, MomentSheet } from '../../shell/MiniTimeline.jsx';
 import { saveMoment, deleteMoment } from '../../core/miniTimeline.js';
 
-const AHAD_EMOJI = ['⭐', '💬', '😄', '🏆', '🎂', '👣', '🦷', '🍼', '🏥', '📅', '✈️', '❤️', '✨'];
+export const AHAD_EMOJI = ['⭐', '💬', '😄', '🏆', '🎂', '👣', '🦷', '🍼', '🏥', '📅', '✈️', '❤️', '✨'];
 
 import { SON_NAME, SON_DOB } from './logic.js';
 const DEFAULT_DOB = SON_DOB;
@@ -308,7 +308,7 @@ function VisitSheet({ item, onClose, onSave, onDelete }) {
 // ---------- the app ----------
 export default function Son({ onBack }) {
   const [data, setData] = useData('son');
-  const [tab, setTab] = useState('timeline');
+  const [tab, setTab] = useState('vaccines');
   const [sheet, setSheet] = useState(null);
   const toast = useToast();
   const confirm = useConfirm();
@@ -317,7 +317,7 @@ export default function Son({ onBack }) {
   useEffect(() => { if (!data.child && !sheet) setSheet({ kind: 'child', first: true }); }, [data.child]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (data.notes?.length) setData((s) => notesToTimeline(s)); }, [data.notes?.length]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    window.__assistBack = () => { if (tab !== 'timeline') { setTab('timeline'); return true; } return false; };
+    window.__assistBack = () => { if (tab !== 'vaccines') { setTab('vaccines'); return true; } return false; };
     return () => { window.__assistBack = null; };
   });
 
@@ -340,7 +340,6 @@ export default function Son({ onBack }) {
       right={data.child && <button className="icon-btn" aria-label="His details" onClick={() => setSheet({ kind: 'child' })}><IconMore /></button>}
       hideNav={!data.child}
       tabs={[
-        { id: 'timeline', label: 'Timeline', icon: <IconTimeline /> },
         { id: 'vaccines', label: 'Vaccines', icon: <IconSyringe /> },
         { id: 'health', label: 'Health', icon: <IconHeart /> },
       ]}

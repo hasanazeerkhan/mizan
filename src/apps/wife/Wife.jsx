@@ -14,7 +14,7 @@ import {
 import { MiniTimeline, MomentSheet } from '../../shell/MiniTimeline.jsx';
 import { saveMoment, deleteMoment } from '../../core/miniTimeline.js';
 
-const KHADEEJA_EMOJI = ['💍', '🎂', '🏆', '🌸', '🎉', '✈️', '🏠', '🕌', '🎓', '🤰', '📅', '❤️', '✨'];
+export const KHADEEJA_EMOJI = ['💍', '🎂', '🏆', '🌸', '🎉', '✈️', '🏠', '🕌', '🎓', '🤰', '📅', '❤️', '✨'];
 
 const short = (iso) => formatDate(iso, { weekday: 'short', day: 'numeric', month: 'short' });
 const full = (iso) => formatDate(iso, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -320,7 +320,7 @@ function GiftSheet({ item, onClose, onSave, onDelete }) {
 // ---------- the app ----------
 export default function Wife({ onBack }) {
   const [data, setData] = useData('wife');
-  const [tab, setTab] = useState('timeline');
+  const [tab, setTab] = useState('health');
   const [sheet, setSheet] = useState(null);
   const [pickPeriod, setPickPeriod] = useState(false);
   const toast = useToast();
@@ -329,7 +329,7 @@ export default function Wife({ onBack }) {
   const name = data.name || 'Khadeeja';
 
   useEffect(() => {
-    window.__assistBack = () => { if (tab !== 'timeline') { setTab('timeline'); return true; } return false; };
+    window.__assistBack = () => { if (tab !== 'health') { setTab('health'); return true; } return false; };
     return () => { window.__assistBack = null; };
   });
 
@@ -350,7 +350,6 @@ export default function Wife({ onBack }) {
       accent="var(--wife)" accentSoft="var(--wife-soft)"
       onBack={onBack}
       tabs={[
-        { id: 'timeline', label: 'Timeline', icon: <IconTimeline /> },
         { id: 'health', label: 'Health', icon: <IconHeart /> },
         { id: 'likes', label: 'Likes', icon: <IconStar /> },
         { id: 'gifts', label: 'Gifts', icon: <IconGift /> },

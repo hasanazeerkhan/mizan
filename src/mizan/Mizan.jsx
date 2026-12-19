@@ -45,7 +45,7 @@ export const SECTIONS = [
   { id: 'plans', name: 'Plans', icon: 'Plans', t: 'orange' },
   { id: 'holdwise', name: 'Holdwise', icon: 'Holdwise', t: 'gold' },
   { id: 'cricket', name: 'Cricket', icon: 'Cricket', t: 'green' },
-  { id: 'timeline', name: 'Timeline', icon: 'Family', t: 'orange' },
+  { id: 'timeline', name: 'Family', icon: 'Family', t: 'orange' },
   { id: 'son', name: 'Abdul Ahad', icon: 'son', t: 'blue' },
   { id: 'wife', name: 'Khadeeja', icon: 'wife', t: 'red' },
   { id: 'reflect', name: 'Reflect', icon: 'reflect', t: 'purple' },

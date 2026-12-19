@@ -540,14 +540,12 @@ export default function Holdwise({ onBack }) {
         { id: 'overview', label: 'Overview', icon: <IconHome /> },
         { id: 'holdings', label: 'Holdings', icon: <IconWallet /> },
         { id: 'tools', label: 'Tools', icon: <IconTools /> },
-        { id: 'trend', label: 'Trend', icon: <IconChart /> },
       ]}
       tab={tab} onTab={setTab} onAdd={() => setSheet({ kind: 'gold' })}
     >
-      {tab === 'overview' && <Overview data={data} />}
+      {tab === 'overview' && <><Overview data={data} />{data.history?.length > 1 && <Trend data={data} />}</>}
       {tab === 'holdings' && <Holdings data={data} onEdit={{ setData, open: (kind, entry) => setSheet({ kind, entry }) }} />}
       {tab === 'tools' && <Tools data={data} />}
-      {tab === 'trend' && <Trend data={data} />}
       {sheet && (
         <HoldingSheet
           key={sheet.entry?.id || 'new'}
