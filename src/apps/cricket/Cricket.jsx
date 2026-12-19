@@ -1,3 +1,4 @@
+import { IconChevDown } from '../../shell/icons.jsx';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import cricheroes from './cricheroes.json';
 import { useData } from '../../core/store.js';
@@ -391,7 +392,7 @@ const SEED = 'cricheroes-2026-11-28c';
 export default function Cricket({ onBack }) {
   const [data, setData] = useData('cricket');
   const [editing, setEditing] = useState(null); // null | 'new' | innings
-  const [tab, setTab] = useState('matches');
+  const [more, setMore] = useState(false);
   const [filter, setFilter] = useState({ dismissal: null, pos: null });
   const [openId, setOpenId] = useState(null);
   const [editProfile, setEditProfile] = useState(false);
@@ -421,31 +422,32 @@ export default function Cricket({ onBack }) {
       subtitle="My batting"
       accent="var(--cri)" accentSoft="var(--cri-soft)"
       onBack={onBack}
-      tabs={[
-        { id: 'matches', label: 'Matches', icon: <IconList /> },
-        { id: 'profile', label: 'Profile', icon: <IconUser /> },
-      ]}
-      tab={tab} onTab={(t) => { setTab(t); window.scrollTo(0, 0); }}
       right={<button className="icon-btn" aria-label="More options" onClick={() => setMenu(true)}><IconMore /></button>}
       onAdd={() => setEditing('new')}
     >
-      {tab === 'profile' && (
-        <>
-          <ProfileCard p={profile} onEdit={() => setEditProfile(true)} />
-          {matches.length > 0 && <BattingStats matches={matches} />}
-        </>
-      )}
-      {tab === 'matches' && matches.length === 0 && (
+      {matches.length === 0 && (
         <div className="card" style={{ textAlign: 'center' }}>
           <h2>No innings yet</h2>
           <p className="small muted" style={{ marginBottom: 12 }}>Log your runs, balls, 4s and 6s after each match.</p>
           <button className="btn" onClick={() => setEditing('new')}>Add your first innings</button>
         </div>
       )}
-      {tab === 'matches' && matches.length > 0 && (
+      {matches.length > 0 && (
         <>
           <Overall matches={matches} />
           <HowOut matches={matches} filter={filter} onFilter={setFilter} shown={shown.length} />
+          <section className="card cri-more">
+            <button type="button" className="cri-more-head" onClick={() => setMore(!more)} aria-expanded={more}>
+              <h2>Additional details</h2><span className="small muted">Profile and batting stats</span>
+              <span style={{ display: 'grid', transform: `rotate(${more ? 180 : 0}deg)`, transition: 'transform .25s' }}><IconChevDown /></span>
+            </button>
+          </section>
+          {more && (
+            <div className="reveal" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <ProfileCard p={profile} onEdit={() => setEditProfile(true)} />
+              <BattingStats matches={matches} />
+            </div>
+          )}
           {groupByYear(shown).map((y) => (
             <section key={y.year} className="cri-year">
               <div className="cri-label">{y.year}</div>
@@ -493,13 +495,11 @@ export default function Cricket({ onBack }) {
             if (!ok) return;
             setData({ ...read.data, profile: { ...DEFAULT_PROFILE, ...read.data.profile }, seed: read.data.seed || SEED });
             setMenu(false);
-            setTab('matches');
             return toast(`Cricket data replaced · ${n} innings`);
           }
           const r = mergeImport(matches, read.list);
           if (r.added) saveMatches(r.matches);
           setMenu(false);
-          setTab('matches');
           toast(r.added
             ? `Added ${r.added} match${r.added === 1 ? '' : 'es'}${r.skipped ? ` · ${r.skipped} already here` : ''}`
             : 'Nothing new to add');

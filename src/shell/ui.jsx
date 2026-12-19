@@ -10,7 +10,7 @@ export const CurrentApp = createContext(null);
 export const EmbedCtx = createContext(false);
 
 // ---------- App frame: header + content + bottom bar with centre "+" ----------
-export function AppFrame({ title, subtitle, accent, accentSoft, onBack, tabs, tab, onTab, onAdd, right, below, swipe = true, hideNav = false, children }) {
+export function AppFrame({ title, subtitle, accent, accentSoft, onBack, tabs = [], tab, onTab, onAdd, right, below, swipe = true, hideNav = false, children }) {
   const touch = useRef(null);
   const current = useContext(CurrentApp);
   const style = { '--accent': accent, '--accent-soft': accentSoft, '--cols': tabs.length + 1 };

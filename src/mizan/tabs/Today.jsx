@@ -17,7 +17,7 @@ import { useMizan, habitsOf, streak, toggleIn, weekDays, toMin, nowMin, durLabel
 import { nextPrayer, untilLabel, placeOn, fmt } from '../prayer.js';
 
 const TAGS = { Work: 'blue', Focus: 'purple', Health: 'green', Family: 'orange', Deen: 'indigo', Break: 'orange', Plan: 'teal', Me: 'purple' };
-const MOODS = [['Rough', '#8C6A9E'], ['Low', '#5E86B5'], ['Okay', '#A3ABC0'], ['Good', '#3FA37F'], ['Great', '#E8A03F']];
+const MOODS = [['Rough', '😣'], ['Low', '😔'], ['Okay', '😐'], ['Good', '🙂'], ['Great', '😄']];
 const TIPS = { Rough: 'Go gentle. Move one task to tomorrow and take a walk.', Low: 'Pick one of your top three and start small.', Okay: 'Steady day. One thing at a time.', Good: 'Good energy: do the hardest thing next.', Great: 'Ride it, and thank Allah for it.' };
 
 function BlockSheet({ block, onSave, onDelete, onClose }) {
@@ -49,6 +49,37 @@ function CloseDay({ summary, onClose, onSave }) {
         <label className="mz-label">One line for future you</label>
         <textarea className="mz-input" value={line} onChange={(e) => setLine(e.target.value)} placeholder="What went well today?" aria-label="One line for future you" />
         <button className="mz-btn" onClick={() => onSave(line.trim())}>Close the day</button>
+      </div>
+    </Sheet>
+  );
+}
+
+const TINTS = ['blue', 'purple', 'green', 'teal', 'orange', 'indigo', 'red', 'gold'];
+
+// Add, rename, change the target of, or remove habits. Ticks already logged stay with each habit's id.
+function HabitsSheet({ habits, onClose, onSave }) {
+  const [list, setList] = useState(habits.map((h) => ({ ...h })));
+  const set = (i, p) => setList((l) => l.map((h, j) => (j === i ? { ...h, ...p } : h)));
+  const add = () => setList((l) => [...l, { id: uid(), emoji: '', name: '', target: '', tint: TINTS[l.length % TINTS.length] }]);
+  const clean = list.map((h) => ({ ...h, name: h.name.trim(), target: h.target.trim(), emoji: (h.emoji || '').trim() })).filter((h) => h.name);
+  return (
+    <Sheet title="Your habits" onClose={onClose}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {list.map((h, i) => (
+          <div key={h.id} className="mz-habit-edit" style={{ background: tint(h.tint) }}>
+            <input className="mz-input emoji" value={h.emoji || ''} maxLength={4} onChange={(e) => set(i, { emoji: e.target.value })} placeholder="🙂" aria-label="Emoji" />
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+              <input className="mz-input" value={h.name} onChange={(e) => set(i, { name: e.target.value })} placeholder="Habit, e.g. Walk" aria-label="Habit name" />
+              <input className="mz-input" value={h.target} onChange={(e) => set(i, { target: e.target.value })} placeholder="Target, e.g. 30 minutes" aria-label="Target" />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <button className="mz-ghost" style={{ background: strong(h.tint) }} onClick={() => set(i, { tint: TINTS[(TINTS.indexOf(h.tint) + 1) % TINTS.length] })} aria-label="Change colour" />
+              <button className="mz-ghost" onClick={() => setList((l) => l.filter((_, j) => j !== i))} aria-label={`Remove ${h.name || 'habit'}`}><Icon name="x" size={16} /></button>
+            </div>
+          </div>
+        ))}
+        <button className="mz-btn soft" onClick={add}><Icon name="plus" size={16} /> Add a habit</button>
+        <button className="mz-btn" onClick={() => onSave(clean)}>Save</button>
       </div>
     </Sheet>
   );
@@ -120,6 +151,7 @@ export default function Today({ onSettings, go, onAdd }) {
   };
 
   const mood = m.mood[today];
+  const [editHabits, setEditHabits] = useState(false);
   const week = weekDays(today);
   const label = `${formatDate(today, { weekday: 'short', day: 'numeric', month: 'short' })} · ${wfo && place === 'Chennai' ? 'Office day, Chennai' : 'Home, Trichy'}`;
   const nowCard = current
@@ -237,7 +269,25 @@ export default function Today({ onSettings, go, onAdd }) {
         </Card>
       )}
 
-      <Card icon="leaf" t="green" title="Habits" sub={`${doneHabits.length} of ${habits.length} today · tap to tick`}>
+      <Card icon="leaf" t="green" title="Habits & how you feel" sub={`${doneHabits.length} of ${habits.length} habits today · tap to tick`}
+        right={<button className="mz-btn sm soft" onClick={() => setEditHabits(true)}>Edit</button>}>
+        <div className="mz-moodbox">
+          <b>How are you today?</b>
+          <div className="mz-moods">
+            {MOODS.map(([n, e]) => (
+              <button key={n} className={mood === n ? 'on' : ''} aria-pressed={mood === n} onClick={() => update((d) => ({ ...d, mood: { ...d.mood, [today]: mood === n ? undefined : n } }))}>
+                <span className="e">{e}</span><span className="n">{n}</span>
+              </button>
+            ))}
+          </div>
+          {mood && <p className="mz-muted" style={{ margin: 0 }}>{TIPS[mood]}</p>}
+          <div className="mz-moodweek">
+            {Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map((d) => {
+              const e = MOODS.find(([n]) => n === m.mood[d])?.[1];
+              return <span key={d}><i>{e || '·'}</i>{d === today ? 'Today' : formatDate(d, { weekday: 'short' })}</span>;
+            })}
+          </div>
+        </div>
         <div className="mz-grid2">
           {habits.map((h) => {
             const on = doneHabits.includes(h.id);
@@ -245,7 +295,7 @@ export default function Today({ onSettings, go, onAdd }) {
             return (
               <button key={h.id} aria-pressed={on} onClick={() => update((d) => ({ ...d, habitLog: toggleIn(d.habitLog, today, h.id) }))}
                 style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, padding: 12, borderRadius: 18, textAlign: 'left', color: 'var(--ink)', background: tint(h.tint), border: `2px solid ${on ? strong(h.tint) : 'transparent'}`, transition: 'border-color .2s' }}>
-                <span style={{ fontSize: 14, fontWeight: 600 }}>{h.name}</span>
+                <span style={{ fontSize: 14, fontWeight: 600 }}>{h.emoji ? `${h.emoji} ` : ''}{h.name}{on ? ' ✓' : ''}</span>
                 <span style={{ fontSize: 12, color: '#4A5470' }}>{h.target}{st ? <> · <b style={{ color: deep('orange') }}>{st} day{st === 1 ? '' : 's'}</b></> : ''}</span>
                 <span style={{ display: 'flex', gap: 4 }}>
                   {week.map((d) => {
@@ -257,26 +307,11 @@ export default function Today({ onSettings, go, onAdd }) {
             );
           })}
         </div>
+        {!habits.length && <p className="mz-empty">No habits yet. Tap Edit to add one.</p>}
       </Card>
 
-      <Card title="How are you today?" sub={mood ? TIPS[mood] : 'One tap. It shapes the tip you get back.'}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 6 }}>
-          {MOODS.map(([n, c]) => (
-            <button key={n} aria-pressed={mood === n} onClick={() => update((d) => ({ ...d, mood: { ...d.mood, [today]: n } }))}
-              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '10px 0', minHeight: 64, borderRadius: 16, color: 'var(--ink)', background: mood === n ? 'var(--indigo-soft)' : '#F6F7FB', border: `2px solid ${mood === n ? 'var(--indigo)' : 'transparent'}` }}>
-              <span style={{ width: 24, height: 24, borderRadius: '50%', background: c, transform: mood === n ? 'scale(1.15)' : 'none', transition: 'transform .2s' }} />
-              <span style={{ fontSize: 11, fontWeight: 600 }}>{n}</span>
-            </button>
-          ))}
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 4, textAlign: 'center' }}>
-          {Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map((d) => {
-            const c = MOODS.find(([n]) => n === m.mood[d])?.[1];
-            return <span key={d} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, fontSize: 10, color: 'var(--muted)' }}><span style={{ width: 14, height: 14, borderRadius: '50%', background: c || '#ECEEF4' }} />{d === today ? 'Today' : formatDate(d, { weekday: 'short' })}</span>;
-          })}
-        </div>
-      </Card>
-
+      {editHabits && <HabitsSheet habits={habits} onClose={() => setEditHabits(false)}
+        onSave={(list) => { update((d) => ({ ...d, habits: list })); setEditHabits(false); toast('Habits saved'); }} />}
       {sheet && <BlockSheet block={sheet.id ? sheet : null} onClose={() => setSheet(null)} onSave={saveBlock} onDelete={sheet.id ? () => delBlock(sheet.id) : null} />}
       {closing && (
         <CloseDay summary={[['Tasks done', `${done} / ${list.length}`], ['Prayers', `${prayed} / 5`], ['Habits', `${doneHabits.length} / ${habits.length}`]]}

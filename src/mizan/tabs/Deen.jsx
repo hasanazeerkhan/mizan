@@ -11,16 +11,13 @@ import { useMizan, weekDays } from '../data.js';
 import { timesOn, nextPrayer, untilLabel, fmt, PRAYERS } from '../prayer.js';
 import { AFTER_SALAH, MOMENTS, momentsNow } from '../duas.js';
 
-// One dua: Arabic, transliteration, meaning, reference; a tap counter when it is said N times.
+// One dua: Arabic, transliteration, meaning, reference; "× 33" when it is said more than once.
 function Dua({ d, open: startOpen = true }) {
-  const [n, setN] = useState(0);
   const [open, setOpen] = useState(startOpen);
-  const done = d.n && n >= d.n;
-  const tap = () => { if (done) return; navigator.vibrate?.(n + 1 >= d.n ? [60, 40, 60] : 12); setN(n + 1); };
   return (
-    <div className={'mz-dua' + (done ? ' done' : '')}>
+    <div className="mz-dua">
       <button className="mz-plain hd" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <b>{d.t}</b><span className="mz-muted">{d.ref}</span>
+        <b>{d.t}</b>{d.n > 1 && <span className="mz-times">× {d.n}</span>}
       </button>
       {open && (
         <>
@@ -28,11 +25,7 @@ function Dua({ d, open: startOpen = true }) {
           {d.tr && <p className="tr">{d.tr}</p>}
           {d.m && <p className="m">{d.m}</p>}
           {d.do?.length > 0 && <ul>{d.do.map((x) => <li key={x}>{x}</li>)}</ul>}
-          {d.n && (
-            <button className="mz-count" onClick={tap} onDoubleClick={() => setN(0)} aria-label={`Count, ${n} of ${d.n}`}>
-              <span>{done ? '✓' : n}</span><small>{done ? 'done' : `of ${d.n} · tap`}</small>
-            </button>
-          )}
+          <span className="mz-muted" style={{ fontSize: 11.5 }}>{d.ref}</span>
         </>
       )}
     </div>
@@ -63,8 +56,6 @@ function DuasSheet({ onClose }) {
   );
 }
 
-const LOOK = { on: ['On time', 'var(--t-green)', 'var(--d-green)'], late: ['Late', 'var(--t-orange)', 'var(--d-orange)'], missed: ['Missed', 'var(--t-red)', 'var(--d-red)'] };
-const CYCLE = { undefined: 'on', on: 'late', late: 'missed', missed: undefined };
 const COLOR = { on: '#1F8A5B', late: '#E8A03F', missed: '#A3352F' };
 
 function hijri(d) {
@@ -165,20 +156,24 @@ export default function Deen({ onSettings, onAdd, go }) {
         </div>
         <div>
           {t.list.map((p) => {
-            const st = day[p.name];
-            const due = !st && p.at <= now;
-            const up = !st && p.at > now;
-            const look = st ? LOOK[st] : due ? ['Mark prayed', 'var(--indigo)', '#fff'] : ['Upcoming', '#F1F3F9', 'var(--muted)'];
+            const st = day[p.name] || '';
+            const up = p.at > now;
             return (
               <div key={p.name} className="mz-row">
-                <div className="tx"><b style={{ fontSize: 15 }}>{p.name}</b><span>{fmt(p.at)}{due ? ' · now' : ''}</span></div>
-                <button disabled={up} onClick={() => setPrayer(p.name, CYCLE[st])} aria-label={`${p.name}: ${look[0]}`}
-                  style={{ height: 36, minWidth: 100, padding: '0 12px', borderRadius: 18, border: 0, fontSize: 12, fontWeight: 600, background: look[1], color: look[2], transition: 'background .2s' }}>{look[0]}</button>
+                <span className="mz-pdot" style={{ background: st ? COLOR[st] : up ? '#E4E8F2' : 'var(--indigo)' }} />
+                <div className="tx"><b style={{ fontSize: 15 }}>{p.name}</b><span>{fmt(p.at)}{!st && !up ? ' · now' : ''}</span></div>
+                <select className={'mz-select' + (st ? ` ${st}` : '')} value={st} disabled={up && !st}
+                  onChange={(e) => setPrayer(p.name, e.target.value || undefined)} aria-label={`${p.name} prayer`}>
+                  <option value="">{up ? 'Upcoming' : 'Not marked'}</option>
+                  <option value="on">On time</option>
+                  <option value="late">Late</option>
+                  <option value="missed">Missed</option>
+                </select>
               </div>
             );
           })}
         </div>
-        <p className="mz-muted">Tap to mark: on time → late → missed · sunrise {fmt(t.sunrise)} · {t.place}</p>
+        <p className="mz-muted">Sunrise {fmt(t.sunrise)} · {t.place}</p>
         {lastPrayed && (
           <button className="mz-btn" style={{ background: 'var(--s-teal)' }} onClick={() => setAdhkar(lastPrayed)}>
             <Icon name="hand" size={16} color="#fff" />Adhkar after {lastPrayed}
@@ -198,7 +193,7 @@ export default function Deen({ onSettings, onAdd, go }) {
       <Card icon="hand" t="purple" title="Duas" sub="After salah, and for each moment of the day">
         <button className="mz-row mz-plain" style={{ borderTop: 0 }} onClick={() => setAdhkar('')}>
           <span className="mz-badge" style={{ background: 'var(--t-teal)' }}><Icon name="mosque" color="var(--s-teal)" /></span>
-          <div className="tx"><b>After salah</b><span>Istighfar, tasbih 33 · 33 · 33, Ayat al-Kursi, the last three surahs</span></div>
+          <div className="tx"><b>After salah</b><span>Istighfar, SubhanAllah · Alhamdulillah · Allahu Akbar × 33, Ayat al-Kursi, the last three surahs</span></div>
           <Icon name="chev" size={16} color="#A3A9BD" />
         </button>
         {nowDuas.map((d) => <Dua key={d.id} d={d} open={false} />)}

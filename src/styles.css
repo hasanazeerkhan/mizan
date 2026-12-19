@@ -1402,3 +1402,9 @@ body.tasks-ui .screen.no-bar { padding-bottom: calc(80px + var(--safe-bottom)); 
 /* no number spinners anywhere */
 input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+
+/* Cricket: Additional details (profile + batting stats) folded on the home */
+.cri-more { padding: 0; }
+.cri-more-head { width: 100%; border: 0; background: none; padding: 16px; display: flex; align-items: center; gap: 10px; text-align: left; color: inherit; font: inherit; }
+.cri-more-head h2 { margin: 0; flex: 0 0 auto; }
+.cri-more-head .small { flex: 1; }

@@ -34,6 +34,8 @@ const Plans = lazy(() => import('./tabs/Plans.jsx'));
 const TasksTab = lazy(() => import('./tabs/TasksTab.jsx'));
 const TimelineTab = lazy(() => import('./tabs/TimelineTab.jsx'));
 const QuranTab = lazy(() => import('./tabs/QuranTab.jsx'));
+const Health = lazy(() => import('./tabs/Health.jsx'));
+const Library = lazy(() => import('./tabs/Library.jsx'));
 
 // Every section, in the order the All apps grid shows them (also sets the slide direction).
 export const SECTIONS = [
@@ -42,7 +44,9 @@ export const SECTIONS = [
   { id: 'wfo', name: 'WFO', icon: 'wfo', t: 'blue' },
   { id: 'deen', name: 'Deen', icon: 'Deen', t: 'teal' },
   { id: 'quran', name: "Qur'an", icon: 'book', t: 'teal' },
+  { id: 'health', name: 'Health', icon: 'Health', t: 'green' },
   { id: 'plans', name: 'Plans', icon: 'Plans', t: 'orange' },
+  { id: 'library', name: 'Library', icon: 'Library', t: 'purple' },
   { id: 'holdwise', name: 'Holdwise', icon: 'Holdwise', t: 'gold' },
   { id: 'cricket', name: 'Cricket', icon: 'Cricket', t: 'green' },
   { id: 'timeline', name: 'Family', icon: 'Family', t: 'orange' },
@@ -183,6 +187,8 @@ export default function Mizan({ storageName }) {
     case 'tasks': page = <TasksTab {...common} onOpenApp={openApp} />; break;
     case 'timeline': page = <TimelineTab {...common} />; break;
     case 'plans': page = <Plans {...common} />; break;
+    case 'health': page = <Health {...common} />; break;
+    case 'library': page = <Library {...common} />; break;
     case 'deen': page = <Deen {...common} />; break;
     case 'quran': page = <QuranTab {...common} open={quranAt} />; break;
     case 'wfo': page = <Embedded appId="wfo" onOpenApp={openApp} hero={<H motif="train" label="WFO planner" title="Office days," italic="planned ahead." sub="Twelve a month, and every train booked on time." />} />; break;
