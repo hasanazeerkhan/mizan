@@ -3,7 +3,9 @@ import { useMemo, useState } from 'react';
 import { useData, getData, DEFAULTS } from '../../core/store.js';
 import { todayISO, addDays, formatDate } from '../../core/dates.js';
 import { APPS } from '../../registry.js';
-import { collectAttention, collectComingUp, portfolioChange, compactInr } from '../../core/home.js';
+import { collectAttention, collectComingUp, portfolioChange, compactInr, homeWidgets } from '../../core/home.js';
+const W_TINT = { wfo: 'blue', tasks: 'red', son: 'teal', cricket: 'green' };
+const W_ICON = { 'w-wfo': 'ticket', 'w-trains': 'ticket', 'w-blood': 'drop', 'w-son': 'smile', 'w-cricket': 'Cricket' };
 const inrShort = (n) => { const c = compactInr(n); return `${c.value}${c.unit ? ' ' + c.unit : ''}`; };
 import { tasksForDay, setStatus, addTask } from '../../apps/tasks/logic.js';
 import { isBlood } from '../../apps/tasks/blood.js';
@@ -52,7 +54,7 @@ function CloseDay({ summary, onClose, onSave }) {
   );
 }
 
-export default function Today({ onSettings, go }) {
+export default function Today({ onSettings, go, onAdd }) {
   const now = useNow(30000);
   const today = todayISO(now);
   const [m, update, patch] = useMizan();
@@ -79,15 +81,13 @@ export default function Today({ onSettings, go }) {
   const prayed = Object.values(prayers).filter((v) => v === 'on' || v === 'late').length;
   const place = placeOn(today);
   const np = nextPrayer(now, { method: m.deen.method, school: m.deen.school });
-  const water = m.health.water[today] || 0;
-  const steps = m.health.steps[today] || 0;
-  const book = m.library.books.find((b) => b.id === m.library.current);
 
   const all = useMemo(() => Object.fromEntries(Object.keys(DEFAULTS).map((k) => [k, getData(k)])), [tasks, wfo, holdwise, m]); // eslint-disable-line react-hooks/exhaustive-deps
   const attention = collectAttention(APPS.filter((a) => a.id !== 'tasks'), all, today);
   const comingUp = collectComingUp(APPS, all, today, 1)[0];
   const pf = holdwise?.lastRates ? portfolio(holdwise, holdwise.lastRates) : null;
   const pfChange = portfolioChange(holdwise);
+  const widgets = homeWidgets(all, today);
 
   const list = tasksForDay(tasks.items || [], today, today).filter((t) => !isBlood(t));
   const top = (m.top[today] || []).filter((id) => list.some((t) => t.id === id));
@@ -95,7 +95,7 @@ export default function Today({ onSettings, go }) {
   const later = list.filter((t) => !top.includes(t.id));
   const done = list.filter((t) => t.status === 'done').length;
   const toggleTask = (t) => {
-    if (t.repeat) { go('Calendar'); toast('Repeating tasks are closed in the Calendar tab'); return; }
+    if (t.repeat) { go('tasks'); toast('Repeating tasks are closed in Tasks'); return; }
     setTasks((s) => setStatus(s, t.id, t.status === 'done' ? 'todo' : 'done'));
   };
   const star = (t) => update((d) => {
@@ -131,8 +131,7 @@ export default function Today({ onSettings, go }) {
     <>
       <Hero motif="lighthouse" height={580} today={{ blocks: blocks.map((b) => ({ ...b, color: `var(--s-${TAGS[b.tag] || 'indigo'})` })) }}
         label={<><span style={{ width: 7, height: 7, borderRadius: '50%', background: '#E0605A' }} />{label}</>}
-        right={<span className="time">{now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>}
-        title={`${greeting(now)},`} italic="Hasan." onSettings={onSettings}>
+        title={`${greeting(now)},`} italic="Hasan." onSettings={onSettings} onAdd={onAdd}>
         <div style={{ position: 'absolute', left: 12, right: 12, bottom: 12, background: 'rgba(255,255,255,.92)', borderRadius: 22, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12, color: 'var(--ink)', zIndex: 2 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
@@ -149,34 +148,27 @@ export default function Today({ onSettings, go }) {
       </Hero>
 
       <div className="mz-tiles">
-        <div className="mz-tile" style={{ background: tint('blue') }}>
-          <div className="t" style={{ justifyContent: 'space-between', color: deep('blue') }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span className="ic" style={{ background: strong('blue') }}><Icon name="drop" color="#fff" /></span>Water</span>
-            <button aria-label="Drink a glass" onClick={() => patch('health', (h) => ({ ...h, water: { ...h.water, [today]: water + 1 } }))} style={{ width: 32, height: 32, borderRadius: '50%', border: 0, background: '#fff', color: deep('blue'), fontSize: 18 }}>+</button>
-          </div>
-          <p className="v">{water}<small> / {m.health.waterGoal} glasses</small></p>
-          <Bar pct={(water / m.health.waterGoal) * 100} t="blue" bg="#fff" />
-        </div>
-        <button className="mz-tile" style={{ background: tint('indigo') }} onClick={() => go('Deen')}>
+        <button className="mz-tile" style={{ background: tint('indigo') }} onClick={() => go('deen')}>
           <span className="t" style={{ color: deep('indigo') }}><span className="ic" style={{ background: strong('indigo') }}><Icon name="Deen" color="#fff" /></span>Next prayer</span>
           <p className="v">{np.name}<small> {fmt(np.at)}</small></p>
           <p className="s">in {untilLabel(np.at, now)} · {prayed} of 5 prayed</p>
         </button>
-        <button className="mz-tile" style={{ background: tint('gold') }} onClick={() => go('Holdwise')}>
+        <button className="mz-tile" style={{ background: tint('gold') }} onClick={() => go('holdwise')}>
           <span className="t" style={{ color: deep('gold') }}><span className="ic" style={{ background: strong('gold') }}><Icon name="Holdwise" color="#fff" /></span>Holdwise</span>
           <p className="v">{pf?.netWorth ? inrShort(pf.netWorth) : '—'}</p>
           <p className="s" style={{ color: pfChange > 0 ? 'var(--d-green)' : pfChange < 0 ? 'var(--d-red)' : undefined, fontWeight: 600 }}>{pfChange ? `${pfChange > 0 ? '▲' : '▼'} ${inrShort(Math.abs(pfChange))} today` : 'Open to refresh rates'}</p>
         </button>
-        <button className="mz-tile" style={{ background: tint('green') }} onClick={() => go('Health')}>
-          <span className="t" style={{ color: deep('green') }}><span className="ic" style={{ background: strong('green') }}><Icon name="steps" color="#fff" /></span>Steps</span>
-          <p className="v">{steps.toLocaleString('en-IN')}<small> / {Math.round(m.health.stepGoal / 1000)}k</small></p>
-          <Bar pct={(steps / m.health.stepGoal) * 100} t="green" bg="#fff" />
-        </button>
-        <button className="mz-tile" style={{ background: tint('purple') }} onClick={() => go('Library')}>
-          <span className="t" style={{ color: deep('purple') }}><span className="ic" style={{ background: strong('purple') }}><Icon name="book" color="#fff" /></span>Reading</span>
-          <p className="v">{book ? `${Math.round((book.page / book.pages) * 100)}%` : '—'}</p>
-          <p className="s">{book ? book.title : 'Pick a book'}</p>
-        </button>
+        {widgets.filter((w) => w.app !== 'holdwise').map((w) => {
+          const t = W_TINT[w.app] || 'teal';
+          return (
+            <button key={w.id} className="mz-tile" style={{ background: tint(t) }} onClick={() => go(w.app)}>
+              <span className="t" style={{ color: deep(t) }}><span className="ic" style={{ background: strong(t) }}><Icon name={W_ICON[w.id] || 'flag'} color="#fff" /></span>{w.label}</span>
+              <p className="v">{w.value}<small> {w.unit}</small></p>
+              {w.progress != null && <Bar pct={w.progress * 100} t={t} bg="#fff" />}
+              {w.sub && <p className="s" style={{ color: w.tone === 'bad' ? 'var(--d-red)' : undefined }}>{w.sub}</p>}
+            </button>
+          );
+        })}
         {comingUp && (
           <div className="mz-tile" style={{ background: tint('teal') }}>
             <span className="t" style={{ color: deep('teal') }}><span className="ic" style={{ background: strong('teal') }}><Icon name="flag" color="#fff" /></span>Coming up</span>
@@ -238,7 +230,7 @@ export default function Today({ onSettings, go }) {
               <div key={a.app + a.id} className="mz-row">
                 <span style={{ width: 10, height: 10, flex: '0 0 10px', borderRadius: '50%', background: a.severity === 'critical' ? 'var(--s-red)' : 'var(--s-orange)' }} />
                 <div className="tx"><b>{a.title}</b><span>{a.subtitle}</span></div>
-                <button className="mz-btn sm soft" onClick={() => go({ wfo: 'Calendar', tasks: 'Calendar', timeline: 'Family', cricket: 'Cricket', holdwise: 'Holdwise' }[a.app] || 'Today')}>{a.actionLabel || 'Open'}</button>
+                <button className="mz-btn sm soft" onClick={() => go(a.app)}>{a.actionLabel || 'Open'}</button>
               </div>
             ))}
           </div>

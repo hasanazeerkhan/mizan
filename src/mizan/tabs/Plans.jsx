@@ -43,7 +43,7 @@ function TripSheet({ onSave, onClose }) {
   );
 }
 
-export default function Plans({ onSettings }) {
+export default function Plans({ onSettings, onAdd }) {
   const today = todayISO();
   const [m, , patch] = useMizan();
   const p = m.plans;
@@ -62,7 +62,7 @@ export default function Plans({ onSettings }) {
 
   return (
     <>
-      <Hero motif="hill" label="Plans" title="Your year," italic="one step at a time." sub="Goals along a path, trips in tickets, and a weekly look back." onSettings={onSettings} />
+      <Hero motif="hill" label="Plans" title="Your year," italic="one step at a time." sub="Goals along a path, trips in tickets, and a weekly look back." onSettings={onSettings} onAdd={onAdd} />
       <div className="mz-seg">{[['goals', `Goals ${p.goals.length}`], ['trips', `Trips ${p.trips.length}`], ['week', 'This week'], ['review', 'Review']].map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
 
       {tab === 'goals' && (

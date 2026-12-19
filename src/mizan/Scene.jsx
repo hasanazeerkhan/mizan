@@ -177,6 +177,45 @@ const MOTIFS = {
       {n && <circle className="glow" cx="311" cy={sea - 70} r="16" fill="#FFE9A8" opacity=".3" />}
     </>
   ),
+  train: (p, n, sea) => (
+    <>
+      <path d={`M150 ${sea - 14} h216`} stroke={p.ink} strokeWidth="5" />
+      {[170, 222, 274, 326].map((x) => <path key={x} d={`M${x} ${sea + 6} v-10 a20 10 0 0 1 40 0 v10`} fill="none" stroke={p.ink} strokeWidth="5" />)}
+      <g transform="translate(0 20)"><g className="mz-train">
+        <rect x="196" y={sea - 58} width="46" height="22" rx="5" fill="#E0605A" />
+        <rect x="246" y={sea - 58} width="46" height="22" rx="5" fill="#2B79C2" />
+        <rect x="296" y={sea - 58} width="40" height="22" rx="5" fill="#2B79C2" />
+        <path d={`M336 ${sea - 58} h8 q10 0 12 14 v8 h-20z`} fill="#2B79C2" />
+        {[202, 214, 226, 252, 264, 276, 302, 314].map((x) => <rect key={x} x={x} y={sea - 53} width="8" height="7" rx="1.5" fill={n ? '#FFD36E' : '#DDEFFB'} className={n ? 'glow' : ''} />)}
+        {n && <path className="glow" d={`M356 ${sea - 46} l40 -6 v14z`} fill="#FFE9A8" opacity=".5" />}
+      </g></g>
+    </>
+  ),
+  balloons: (p, n, sea) => (
+    <>
+      <path d={`M240 ${sea + 4} q60 -16 126 0z`} fill={p.sand} />
+      {[[268, 70, '#F2B36B', 0], [304, 48, '#E0605A', -1.2], [334, 82, '#6FB1E4', -2.2]].map(([x, y, c, d]) => (
+        <g key={x} className="bob" style={{ animationDelay: `${d}s` }}>
+          <path d={`M${x} ${y + 24} q-6 30 4 ${sea - y - 30}`} fill="none" stroke={p.ink} strokeWidth="1" />
+          <ellipse cx={x} cy={y} rx="16" ry="20" fill={c} /><path d={`M${x - 3} ${y + 20} h6 l-3 5z`} fill={c} />
+          <ellipse cx={x - 6} cy={y - 7} rx="4" ry="6" fill="#fff" opacity=".35" />
+        </g>
+      ))}
+    </>
+  ),
+  flowers: (p, n, sea) => (
+    <>
+      <path d={`M226 ${sea + 4} q70 -22 140 0z`} fill={n ? '#3E6B66' : '#7BC29A'} />
+      {[[256, 34, '#E0605A'], [286, 52, '#F2B36B'], [314, 40, '#C98BD8'], [342, 30, '#E0605A']].map(([x, h, c], i) => (
+        <g key={x} className="sway" style={{ animationDelay: `${-i * 0.7}s`, transformOrigin: `${x}px ${sea}px` }}>
+          <path d={`M${x} ${sea} v-${h}`} stroke="#2F8F64" strokeWidth="3" />
+          <path d={`M${x} ${sea - h / 2} q8 -8 14 -4 q-6 8 -14 4z`} fill="#2F8F64" />
+          {[0, 72, 144, 216, 288].map((a) => <circle key={a} cx={x + 7 * Math.cos((a * Math.PI) / 180)} cy={sea - h + 7 * Math.sin((a * Math.PI) / 180)} r="6" fill={c} />)}
+          <circle cx={x} cy={sea - h} r="4" fill="#FFD36E" />
+        </g>
+      ))}
+    </>
+  ),
   journal: (p, n, sea) => (
     <>
       <path d={`M236 ${sea} q6 -10 14 0z M246 ${sea} v-30 l16 28z`} fill={p.sand} />
@@ -228,7 +267,7 @@ export default function Scene({ motif = 'lighthouse', height = 250, today = null
       <svg className="scene" viewBox={`0 0 ${w} ${height}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <Sky p={p} phase={phase} w={w} h={height} sea={sea} id={id} />
         <Clouds p={p} phase={phase} sea={sea} />
-        {today ? <DayArc now={now} blocks={today.blocks} sea={sea} phase={phase} /> : <Orb phase={phase} sea={sea} x={motif === 'mosque' || motif === 'journal' ? 330 : 300} y={phase === 'night' ? 50 : 66} />}
+        {today ? <DayArc now={now} blocks={today.blocks} sea={sea} phase={phase} /> : <Orb phase={phase} sea={sea} x={motif === 'mosque' || motif === 'journal' ? 330 : motif === 'train' || motif === 'balloons' ? 200 : 300} y={phase === 'night' ? 50 : 66} />}
         {Motif(p, night, sea)}
       </svg>
       {children}

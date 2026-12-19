@@ -1,11 +1,11 @@
-// Mizan: one bottom bar of tabs, each with an animated header scene. The existing Assist apps
-// (WFO, Tasks, Cricket, Holdwise, Timeline) run inside tabs on their own data and logic.
+// Mizan: a bottom bar of Today + three pinned sections + All apps; each section has an animated
+// header scene. Tasks and Timeline are drawn natively here; the other Assist apps run embedded.
 import { Component, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { isNative } from '../core/platform.js';
 import { useData } from '../core/store.js';
 import { APPS } from '../registry.js';
-import { ToastProvider, hasOpenSheet, CurrentApp, EmbedCtx } from '../shell/ui.jsx';
-import { Hero, Icon } from './ui.jsx';
+import { ToastProvider, hasOpenSheet, CurrentApp, EmbedCtx, Sheet } from '../shell/ui.jsx';
+import { Hero, Icon, tint, strong } from './ui.jsx';
 import SettingsSheet from './SettingsSheet.jsx';
 import QuickAdd from './QuickAdd.jsx';
 import './mizan.css';
@@ -30,16 +30,32 @@ class TabGuard extends Component {
 
 const Today = lazy(() => import('./tabs/Today.jsx'));
 const Deen = lazy(() => import('./tabs/Deen.jsx'));
-const Health = lazy(() => import('./tabs/Health.jsx'));
 const Plans = lazy(() => import('./tabs/Plans.jsx'));
-const Library = lazy(() => import('./tabs/Library.jsx'));
-const Journal = lazy(() => import('./tabs/Journal.jsx'));
+const TasksTab = lazy(() => import('./tabs/TasksTab.jsx'));
+const TimelineTab = lazy(() => import('./tabs/TimelineTab.jsx'));
 
-export const TABS = ['Today', 'Calendar', 'Plans', 'Deen', 'Cricket', 'Health', 'Holdwise', 'Family', 'Library', 'Journal'];
+// Every section, in the order the All apps grid shows them (also sets the slide direction).
+export const SECTIONS = [
+  { id: 'today', name: 'Today', icon: 'Today', t: 'indigo' },
+  { id: 'tasks', name: 'Tasks', icon: 'tasks', t: 'indigo' },
+  { id: 'wfo', name: 'WFO', icon: 'wfo', t: 'blue' },
+  { id: 'deen', name: 'Deen', icon: 'Deen', t: 'teal' },
+  { id: 'plans', name: 'Plans', icon: 'Plans', t: 'orange' },
+  { id: 'holdwise', name: 'Holdwise', icon: 'Holdwise', t: 'gold' },
+  { id: 'cricket', name: 'Cricket', icon: 'Cricket', t: 'green' },
+  { id: 'timeline', name: 'Timeline', icon: 'Family', t: 'orange' },
+  { id: 'son', name: 'Abdul Ahad', icon: 'son', t: 'blue' },
+  { id: 'wife', name: 'Khadeeja', icon: 'wife', t: 'red' },
+  { id: 'reflect', name: 'Reflect', icon: 'reflect', t: 'purple' },
+];
+const sec = (id) => SECTIONS.find((x) => x.id === id);
+const order = (id) => SECTIONS.findIndex((x) => x.id === id);
+export const PIN_MAX = 3;
+const pinsOf = (m) => (Array.isArray(m?.pinned) ? m.pinned : ['tasks', 'wfo', 'deen']).filter((id) => sec(id) && id !== 'today').slice(0, PIN_MAX);
 
 const app = (id) => APPS.find((a) => a.id === id);
 
-// An Assist app shown as a Mizan tab, under its own header scene.
+// An Assist app shown as a Mizan section, under its own header scene.
 function Embedded({ appId, hero, onOpenApp }) {
   const a = app(appId);
   return (
@@ -56,19 +72,33 @@ function Embedded({ appId, hero, onOpenApp }) {
   );
 }
 
-function CalendarTab({ onSettings, onOpenApp }) {
-  const [mode, setMode] = useState('tasks');
-  const hero = (
-    <Hero motif="kites" label="Calendar" title="All your dates," italic="together." sub="Tasks and dates from every tab, plus your WFO plan and trains." onSettings={onSettings} />
-  );
+// All apps: every section as a tile; "Edit bar" picks the three that sit beside Today.
+function AppsSheet({ current, pins, onPick, onPins, onClose }) {
+  const [edit, setEdit] = useState(false);
+  const toggle = (id) => {
+    if (id === 'today') return;
+    const on = pins.includes(id);
+    if (on) onPins(pins.filter((x) => x !== id));
+    else if (pins.length < PIN_MAX) onPins([...pins, id]);
+  };
   return (
-    <>
-      {hero}
-      <div className="mz-seg"><button className={mode === 'tasks' ? 'on' : ''} onClick={() => setMode('tasks')}>Calendar</button><button className={mode === 'wfo' ? 'on' : ''} onClick={() => setMode('wfo')}>WFO planner</button></div>
-      <div key={mode} className="mz-page in-right" style={{ paddingTop: 0 }}>
-        <Embedded appId={mode === 'wfo' ? 'wfo' : 'tasks'} onOpenApp={onOpenApp} hero={null} />
+    <Sheet title={edit ? 'Choose your bar' : 'All apps'} onClose={onClose}
+      actions={<button type="button" className="mz-btn sm soft" onClick={() => setEdit(!edit)}>{edit ? 'Done' : 'Edit bar'}</button>}>
+      {edit && <p className="mz-muted" style={{ margin: '-6px 0 12px' }}>Today is always first. Pick {PIN_MAX} to sit beside it ({pins.length}/{PIN_MAX}).</p>}
+      <div className="mz-apps">
+        {SECTIONS.map((x) => {
+          const pinned = x.id === 'today' || pins.includes(x.id);
+          return (
+            <button key={x.id} className={'mz-app' + (x.id === current && !edit ? ' on' : '') + (edit && pinned ? ' pinned' : '')}
+              onClick={() => (edit ? toggle(x.id) : onPick(x.id))} aria-pressed={edit ? pinned : undefined}>
+              <span className="ic" style={{ background: tint(x.t) }}><Icon name={x.icon} size={24} color={strong(x.t)} sw={1.9} /></span>
+              <span className="nm">{x.name}</span>
+              {edit && pinned && <span className="pin"><Icon name="check" size={11} color="#fff" sw={3.2} /></span>}
+            </button>
+          );
+        })}
       </div>
-    </>
+    </Sheet>
   );
 }
 
@@ -94,12 +124,14 @@ function Splash({ leaving }) {
 }
 
 export default function Mizan({ storageName }) {
-  const [tab, setTab] = useState('Today');
+  const [tab, setTab] = useState('today');
   const [dir, setDir] = useState('in-right');
   const [splash, setSplash] = useState('show');
   const [settings, setSettings] = useState(false);
   const [quick, setQuick] = useState(null);
-  const [mz] = useData('mizan');
+  const [apps, setApps] = useState(false);
+  const [mz, setMz] = useData('mizan');
+  const pins = pinsOf(mz);
   const tabRef = useRef(tab);
   tabRef.current = tab;
 
@@ -107,20 +139,22 @@ export default function Mizan({ storageName }) {
     document.body.classList.add('mizan');
     const t1 = setTimeout(() => setSplash('leaving'), 1900);
     const t2 = setTimeout(() => setSplash(null), 2400);
-    const t3 = setTimeout(() => ['wfo', 'tasks', 'cricket', 'holdwise', 'timeline'].forEach((id) => app(id)?.Screen.preload?.().catch(() => {})), 2600);
+    const t3 = setTimeout(() => ['wfo', 'cricket', 'holdwise', 'son', 'wife', 'reflect'].forEach((id) => app(id)?.Screen.preload?.().catch(() => {})), 2600);
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, []);
 
   const go = (next) => {
+    if (!sec(next)) next = 'today';
+    setApps(false);
     if (next === tabRef.current) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    setDir(TABS.indexOf(next) > TABS.indexOf(tabRef.current) ? 'in-right' : 'in-left');
+    setDir(order(next) > order(tabRef.current) ? 'in-right' : 'in-left');
     setTab(next);
     window.scrollTo(0, 0);
   };
   const goRef = useRef(go);
   goRef.current = go;
-  // Assist apps ask to open another app by id (e.g. Tasks → WFO).
-  const openApp = (id) => goRef.current({ wfo: 'Calendar', tasks: 'Calendar', cricket: 'Cricket', holdwise: 'Holdwise', timeline: 'Family' }[id] || 'Today');
+  // Assist apps ask to open another app by id (e.g. Tasks → WFO); ids match section ids.
+  const openApp = (id) => goRef.current(id);
 
   useEffect(() => {
     if (!isNative()) return undefined;
@@ -129,7 +163,7 @@ export default function Mizan({ storageName }) {
       CapApp.addListener('backButton', () => {
         if (hasOpenSheet()) window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
         else if (window.__assistBack?.()) { /* handled inside the app */ }
-        else if (tabRef.current !== 'Today') goRef.current('Today');
+        else if (tabRef.current !== 'today') goRef.current('today');
         else CapApp.exitApp();
       }).then((h) => { remove = () => h.remove(); });
     });
@@ -137,22 +171,26 @@ export default function Mizan({ storageName }) {
   }, []);
 
   const openSettings = () => setSettings(true);
-  const common = { onSettings: openSettings, go };
+  const common = { onSettings: openSettings, go, onAdd: () => setQuick('menu') };
+  const H = (props) => <Hero onSettings={openSettings} {...props} />;
   let page;
   switch (tab) {
-    case 'Today': page = <Today {...common} />; break;
-    case 'Calendar': page = <CalendarTab onSettings={openSettings} onOpenApp={openApp} />; break;
-    case 'Plans': page = <Plans {...common} />; break;
-    case 'Deen': page = <Deen {...common} />; break;
-    case 'Health': page = <Health {...common} />; break;
-    case 'Library': page = <Library {...common} />; break;
-    case 'Journal': page = <Journal {...common} />; break;
-    case 'Cricket': page = <Embedded appId="cricket" onOpenApp={openApp} hero={<Hero motif="cricket" label="Cricket · my batting" title="Every innings," italic="counted." sub="Runs, how you get out, and what to reflect on." onSettings={openSettings} />} />; break;
-    case 'Holdwise': page = <Embedded appId="holdwise" onOpenApp={openApp} hero={<Hero motif="coins" label="Holdwise" title="Your gold, silver" italic="& SIP." sub="Valued at today's Trichy rates." onSettings={openSettings} />} />; break;
-    case 'Family': page = <Embedded appId="timeline" onOpenApp={openApp} hero={<Hero motif="house" label="Family" title="Birthdays &" italic="days that matter." sub="Never miss a birthday, anniversary or milestone." onSettings={openSettings} />} />; break;
+    case 'today': page = <Today {...common} />; break;
+    case 'tasks': page = <TasksTab {...common} onOpenApp={openApp} />; break;
+    case 'timeline': page = <TimelineTab {...common} />; break;
+    case 'plans': page = <Plans {...common} />; break;
+    case 'deen': page = <Deen {...common} />; break;
+    case 'wfo': page = <Embedded appId="wfo" onOpenApp={openApp} hero={<H motif="train" label="WFO planner" title="Office days," italic="planned ahead." sub="Twelve a month, and every train booked on time." />} />; break;
+    case 'cricket': page = <Embedded appId="cricket" onOpenApp={openApp} hero={<H motif="cricket" label="Cricket · my batting" title="Every innings," italic="counted." sub="Runs, how you get out, and what to reflect on." />} />; break;
+    case 'holdwise': page = <Embedded appId="holdwise" onOpenApp={openApp} hero={<H motif="coins" label="Holdwise" title="Your gold, silver" italic="& SIP." sub="Valued at today's Trichy rates." />} />; break;
+    case 'son': page = <Embedded appId="son" onOpenApp={openApp} hero={<H motif="balloons" label="Abdul Ahad" title="Little steps," italic="every day." sub="His moments, vaccines and health in one place." />} />; break;
+    case 'wife': page = <Embedded appId="wife" onOpenApp={openApp} hero={<H motif="flowers" label="Khadeeja" title="For her," italic="always." sub="Dates, health, likes and gift ideas." />} />; break;
+    case 'reflect': page = <Embedded appId="reflect" onOpenApp={openApp} hero={<H motif="journal" label="Reflect" title="Wins, mistakes," italic="lessons." sub="Look back, so the same mistake doesn't come twice." />} />; break;
     default: page = null;
   }
-  const embeddedTab = ['Calendar', 'Cricket', 'Holdwise', 'Family'].includes(tab);
+  const bar = ['today', ...pins];
+  const offBar = !bar.includes(tab);
+  const cur = sec(tab);
 
   return (
     <ToastProvider>
@@ -163,21 +201,23 @@ export default function Mizan({ storageName }) {
           <div style={{ height: 24 }} />
         </div>
       </div>
-      {!embeddedTab && (
-        <div className="mz-fabs">
-          <button className="mz-fab" aria-label="Quick add" onClick={() => setQuick('menu')}><Icon name="plus" color="#fff" sw={2.2} /></button>
-        </div>
-      )}
       <nav className="mz-nav" aria-label="Mizan">
-        {TABS.map((t) => (
-          <button key={t} className={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} onClick={() => go(t)}>
-            <Icon name={t} size={20} sw={1.8} /><span>{t}</span>
-          </button>
-        ))}
+        {bar.map((id) => {
+          const x = sec(id);
+          return (
+            <button key={id} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>
+              <span className="pill"><Icon name={x.icon} size={22} sw={1.8} /></span><span className="lb">{x.name}</span>
+            </button>
+          );
+        })}
+        <button className={offBar ? 'on' : ''} onClick={() => setApps(true)} aria-label="All apps" aria-current={offBar ? 'page' : undefined}>
+          <span className="pill"><Icon name={offBar ? cur.icon : 'apps'} size={22} sw={1.8} /></span><span className="lb">{offBar ? cur.name : 'All apps'}</span>
+        </button>
       </nav>
+      {apps && <AppsSheet current={tab} pins={pins} onPick={go} onClose={() => setApps(false)}
+        onPins={(p) => setMz((d) => ({ ...d, pinned: p }))} />}
       {settings && <SettingsSheet onClose={() => setSettings(false)} storageName={storageName} />}
       {quick && <QuickAdd onClose={() => setQuick(null)} go={go} />}
-      {mz?.version == null && null}
     </ToastProvider>
   );
 }

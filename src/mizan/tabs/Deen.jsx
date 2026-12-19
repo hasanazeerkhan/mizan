@@ -32,7 +32,7 @@ function DonationSheet({ onClose, onSave }) {
   );
 }
 
-export default function Deen({ onSettings }) {
+export default function Deen({ onSettings, onAdd }) {
   const now = useNow(30000);
   const today = todayISO(now);
   const [m, update, patch] = useMizan();
@@ -94,7 +94,7 @@ export default function Deen({ onSettings }) {
   const week = weekDays(today);
   return (
     <>
-      <Hero motif="mosque" label={`Deen · ${hijri(now)}`} title="Stay close," italic="every day." sub="Prayers, Qur'an, fasting, giving, and your blood donations." onSettings={onSettings} />
+      <Hero motif="mosque" label={`Deen · ${hijri(now)}`} title="Stay close," italic="every day." sub="Prayers, Qur'an, fasting, giving, and your blood donations." onSettings={onSettings} onAdd={onAdd} />
 
       <Card icon="mosque" t="indigo" title="Prayers" sub={`${prayedCount} of 5 today${fajrStreak ? ` · Fajr on time ${fajrStreak} day${fajrStreak === 1 ? '' : 's'}` : ''}`}>
         <div style={{ borderRadius: 18, background: '#2C3A6B', color: '#EEF0FA', padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

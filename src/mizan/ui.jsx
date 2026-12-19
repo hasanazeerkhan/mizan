@@ -13,6 +13,13 @@ export const P = {
   Family: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 11a2.5 2.5 0 1 0 0-5M17 15c2 0 4 1.5 4 4',
   Library: 'M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z',
   Journal: 'M5 20h4L19 10l-4-4L5 16zM14 7l4 4',
+  tasks: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 12l2.5 2.5 4.5-5',
+  wfo: 'M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM4 11h16M8 14.5h.01M16 14.5h.01M8 18l-2 3M16 18l2 3',
+  son: 'M12 3a5 5 0 0 1 5 5c0 3.5-3 6-5 6s-5-2.5-5-6a5 5 0 0 1 5-5zM11 14l-1 2h4l-1-2M12 16c0 2 1.5 3 .5 5',
+  wife: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',
+  reflect: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',
+  apps: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  pin: 'M9 4h6l-1 5 3 3H7l3-3zM12 12v8',
   clock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2',
   check: 'M5 12l5 5 9-10',
   plus: 'M12 5v14M5 12h14',
@@ -131,13 +138,14 @@ export function greeting(d = new Date()) {
 }
 
 // Hero = animated scene + label + title (+ an optional italic second line) + subtitle.
-export function Hero({ motif, label, title, italic, sub, height = 250, today, onSettings, right, children }) {
+export function Hero({ motif, label, title, italic, sub, height = 250, today, onSettings, onAdd, right, children }) {
   return (
     <Scene motif={motif} height={height} today={today}>
       <div className="hero-top">
         <span className="label">{label}</span>
         <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           {right}
+          {onAdd && <button className="gear add" onClick={onAdd} aria-label="Quick add"><Icon name="plus" sw={2.4} /></button>}
           {onSettings && <button className="gear" onClick={onSettings} aria-label="Mizan settings"><Icon name="gear" /></button>}
         </span>
       </div>

@@ -37,7 +37,7 @@ export function AppFrame({ title, subtitle, accent, accentSoft, onBack, tabs, ta
   if (embedded) {
     return (
       <div className="app-shell embedded" style={style}>
-        {(right || tabs.length > 1) && (
+        {(right || tabs.length > 1 || (!hideNav && onAdd)) && (
           <div className="emb-bar">
             {tabs.length > 1 ? (
               <div className="emb-tabs" role="tablist">
@@ -47,15 +47,13 @@ export function AppFrame({ title, subtitle, accent, accentSoft, onBack, tabs, ta
               </div>
             ) : <div className="emb-title"><b>{title}</b>{subtitle && <span>{subtitle}</span>}</div>}
             {right}
+            {!hideNav && onAdd && <button className="emb-add" onClick={onAdd} aria-label="Add"><IconPlus /></button>}
           </div>
         )}
         {below}
         <main className="screen emb-screen" key={tab}>
           <div className={step} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>{children}</div>
         </main>
-        {!hideNav && onAdd && (
-          <button className="fab-float emb-fab" onClick={onAdd} aria-label="Add"><IconPlus /></button>
-        )}
       </div>
     );
   }

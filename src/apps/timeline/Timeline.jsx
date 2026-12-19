@@ -8,7 +8,7 @@ import { IconBell, IconBellOff, IconCalendar, IconRepeat, IconCheck, IconTrash }
 import { syncTimelineReminders } from './reminders.js';
 import { CATEGORIES, category, categoryLabel, isOnce, byYear, comingUp, saveEntry, deleteEntry, nextOccurrence, whenLabel, yearsLabel } from './logic.js';
 
-function EntrySheet({ entry, onClose, onSave, onDelete }) {
+export function EntrySheet({ entry, onClose, onSave, onDelete }) {
   const [f, setF] = useState(entry ? { ...entry, once: isOnce(entry) } : { category: 'birth', date: todayISO(), title: '', notes: '', remind: false, once: false });
   const [picking, setPicking] = useState(false);
   const [error, setError] = useState('');
