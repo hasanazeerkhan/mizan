@@ -7,7 +7,8 @@ const times = { sunrise: at(6, 27), list: [['Fajr', 5, 12], ['Dhuhr', 12, 13], [
 describe('duas', () => {
   it('has the after-salah adhkar with the 33 / 33 / 33 tasbih', () => {
     expect(AFTER_SALAH.filter((d) => d.n === 33)).toHaveLength(3);
-    expect(AFTER_SALAH.find((d) => d.id === 'kursi').ar).toContain('ٱلْقَيُّومُ');
+    expect(AFTER_SALAH.find((d) => d.id === 'kursi')).toMatchObject({ quran: '2:255' });
+    expect(AFTER_SALAH.find((d) => d.id === 'kursi').ar.length).toBeGreaterThan(200);
     expect(AFTER_SALAH.find((d) => d.id === 'ten').only).toEqual(['Fajr', 'Maghrib']);
   });
   it('every moment has Arabic, a meaning and a reference', () => {
