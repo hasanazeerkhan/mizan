@@ -1,6 +1,6 @@
 // Mizan: one bottom bar of tabs, each with an animated header scene. The existing Assist apps
 // (WFO, Tasks, Cricket, Holdwise, Timeline) run inside tabs on their own data and logic.
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Component, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { isNative } from '../core/platform.js';
 import { useData } from '../core/store.js';
 import { APPS } from '../registry.js';
@@ -9,6 +9,24 @@ import { Hero, Icon } from './ui.jsx';
 import SettingsSheet from './SettingsSheet.jsx';
 import QuickAdd from './QuickAdd.jsx';
 import './mizan.css';
+
+// One tab failing must never blank the whole app: show what broke, keep the tab bar working.
+class TabGuard extends Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) { return { error }; }
+  componentDidCatch(error) { console.error('Tab crashed', error); }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div className="mz-card" style={{ margin: '80px 16px 0' }}>
+        <b style={{ fontFamily: 'var(--mz-serif)', fontSize: 18, fontWeight: 500 }}>This tab hit a problem</b>
+        <p className="mz-muted">Your data is safe. Try another tab, or tap below to try again.</p>
+        <p className="mz-muted" style={{ fontSize: 12, wordBreak: 'break-word' }}>{String(this.state.error?.message || this.state.error).slice(0, 200)}</p>
+        <button className="mz-btn" onClick={() => this.setState({ error: null })}>Try again</button>
+      </div>
+    );
+  }
+}
 
 const Today = lazy(() => import('./tabs/Today.jsx'));
 const Deen = lazy(() => import('./tabs/Deen.jsx'));
@@ -141,7 +159,7 @@ export default function Mizan({ storageName }) {
       {splash && <Splash leaving={splash === 'leaving'} />}
       <div className="mz">
         <div key={tab} className={`mz-page ${dir}`}>
-          <Suspense fallback={<div className="mz-empty" style={{ padding: 40 }}>…</div>}>{page}</Suspense>
+          <TabGuard><Suspense fallback={<div className="mz-empty" style={{ padding: 40 }}>…</div>}>{page}</Suspense></TabGuard>
           <div style={{ height: 24 }} />
         </div>
       </div>

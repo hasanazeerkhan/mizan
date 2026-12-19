@@ -4,6 +4,7 @@ import { useData, getData, DEFAULTS } from '../../core/store.js';
 import { todayISO, addDays, formatDate } from '../../core/dates.js';
 import { APPS } from '../../registry.js';
 import { collectAttention, collectComingUp, portfolioChange, compactInr } from '../../core/home.js';
+const inrShort = (n) => { const c = compactInr(n); return `${c.value}${c.unit ? ' ' + c.unit : ''}`; };
 import { tasksForDay, setStatus, addTask } from '../../apps/tasks/logic.js';
 import { isBlood } from '../../apps/tasks/blood.js';
 import { portfolio } from '../../apps/holdwise/calc.js';
@@ -163,8 +164,8 @@ export default function Today({ onSettings, go }) {
         </button>
         <button className="mz-tile" style={{ background: tint('gold') }} onClick={() => go('Holdwise')}>
           <span className="t" style={{ color: deep('gold') }}><span className="ic" style={{ background: strong('gold') }}><Icon name="Holdwise" color="#fff" /></span>Holdwise</span>
-          <p className="v">{pf?.netWorth ? compactInr(pf.netWorth) : '—'}</p>
-          <p className="s" style={{ color: pfChange > 0 ? 'var(--d-green)' : pfChange < 0 ? 'var(--d-red)' : undefined, fontWeight: 600 }}>{pfChange ? `${pfChange > 0 ? '▲' : '▼'} ${compactInr(Math.abs(pfChange))} today` : 'Open to refresh rates'}</p>
+          <p className="v">{pf?.netWorth ? inrShort(pf.netWorth) : '—'}</p>
+          <p className="s" style={{ color: pfChange > 0 ? 'var(--d-green)' : pfChange < 0 ? 'var(--d-red)' : undefined, fontWeight: 600 }}>{pfChange ? `${pfChange > 0 ? '▲' : '▼'} ${inrShort(Math.abs(pfChange))} today` : 'Open to refresh rates'}</p>
         </button>
         <button className="mz-tile" style={{ background: tint('green') }} onClick={() => go('Health')}>
           <span className="t" style={{ color: deep('green') }}><span className="ic" style={{ background: strong('green') }}><Icon name="steps" color="#fff" /></span>Steps</span>

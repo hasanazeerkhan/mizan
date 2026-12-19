@@ -34,7 +34,7 @@ export default function SettingsSheet({ onClose, storageName }) {
     if (!parsed.ok) { toast(parsed.error); return; }
     const keys = APP_KEYS.filter((k) => parsed.apps[k]);
     const names = [...new Set(keys.map((k) => LABEL[k]).filter(Boolean))].join(', ');
-    if (!(await confirm(`Bring in ${names || 'this backup'}? It replaces what Mizan has for those apps.`))) return;
+    if (!(await confirm(`Bring in ${names || 'this backup'}? It replaces what Mizan has for those apps.`, { okLabel: 'Import', danger: false }))) return;
     setBusy(true);
     for (const k of keys) setData(k, { ...DEFAULTS[k], ...parsed.apps[k] });
     await runTaskMigration().catch(() => {});
