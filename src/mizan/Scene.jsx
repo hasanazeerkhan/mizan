@@ -216,6 +216,24 @@ const MOTIFS = {
       ))}
     </>
   ),
+  mushaf: (p, n, sea) => (
+    <>
+      <path d={`M200 ${sea + 4} q60 -24 166 -6 v10z`} fill={p.sand} />
+      {[[232, 70, 0], [262, 92, -1.4]].map(([x, y, d]) => (
+        <g key={x} className="bob" style={{ animationDelay: `${d}s` }}>
+          <path d={`M${x} 0 v${y - 14}`} stroke={p.ink} strokeWidth="1" />
+          <path d={`M${x - 8} ${y - 14} h16 l-3 -5 h-10z`} fill="#B8812A" />
+          <path d={`M${x - 9} ${y - 14} q9 30 18 0z`} fill={n ? '#FFD36E' : '#F2B84B'} className={n ? 'glow' : ''} />
+          <path d={`M${x - 5} ${y + 2} h10`} stroke="#B8812A" strokeWidth="2" />
+        </g>
+      ))}
+      <path d={`M298 ${sea - 2} l24 -30 l24 30 M306 ${sea - 2} l16 -20 l16 20`} fill="none" stroke="#8A5E12" strokeWidth="4" strokeLinecap="round" />
+      <path d={`M322 ${sea - 36} q-16 -8 -32 -2 v-14 q16 -6 32 2z`} fill="#fff" />
+      <path d={`M322 ${sea - 36} q16 -8 32 -2 v-14 q-16 -6 -32 2z`} fill="#F6EEDC" />
+      <path d={`M296 ${sea - 46} q12 -4 22 0 M296 ${sea - 41} q12 -4 22 0 M326 ${sea - 46} q12 -4 22 0 M326 ${sea - 41} q12 -4 22 0`} stroke="#13808A" strokeWidth="1.2" fill="none" opacity=".7" />
+      {n && <circle className="glow" cx="322" cy={sea - 44} r="26" fill="#FFE9A8" opacity=".25" />}
+    </>
+  ),
   journal: (p, n, sea) => (
     <>
       <path d={`M236 ${sea} q6 -10 14 0z M246 ${sea} v-30 l16 28z`} fill={p.sand} />

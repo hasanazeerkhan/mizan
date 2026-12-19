@@ -8,6 +8,8 @@ export function withDefaults(m) {
   const out = { ...D, ...(m || {}) };
   for (const k of ['deen', 'health', 'plans', 'library', 'journal']) out[k] = { ...D[k], ...(m?.[k] || {}) };
   out.deen.quran = { ...D.deen.quran, ...(out.deen.quran || {}) };
+  out.quran = { ...D.quran, ...(m?.quran || {}) };
+  out.quran.set = { ...D.quran.set, ...(out.quran.set || {}) };
   out.health.sleep = { ...D.health.sleep, ...(out.health.sleep || {}) };
   return out;
 }

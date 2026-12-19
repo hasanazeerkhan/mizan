@@ -33,6 +33,7 @@ const Deen = lazy(() => import('./tabs/Deen.jsx'));
 const Plans = lazy(() => import('./tabs/Plans.jsx'));
 const TasksTab = lazy(() => import('./tabs/TasksTab.jsx'));
 const TimelineTab = lazy(() => import('./tabs/TimelineTab.jsx'));
+const QuranTab = lazy(() => import('./tabs/QuranTab.jsx'));
 
 // Every section, in the order the All apps grid shows them (also sets the slide direction).
 export const SECTIONS = [
@@ -40,6 +41,7 @@ export const SECTIONS = [
   { id: 'tasks', name: 'Tasks', icon: 'tasks', t: 'indigo' },
   { id: 'wfo', name: 'WFO', icon: 'wfo', t: 'blue' },
   { id: 'deen', name: 'Deen', icon: 'Deen', t: 'teal' },
+  { id: 'quran', name: "Qur'an", icon: 'book', t: 'teal' },
   { id: 'plans', name: 'Plans', icon: 'Plans', t: 'orange' },
   { id: 'holdwise', name: 'Holdwise', icon: 'Holdwise', t: 'gold' },
   { id: 'cricket', name: 'Cricket', icon: 'Cricket', t: 'green' },
@@ -130,6 +132,7 @@ export default function Mizan({ storageName }) {
   const [settings, setSettings] = useState(false);
   const [quick, setQuick] = useState(null);
   const [apps, setApps] = useState(false);
+  const [quranAt, setQuranAt] = useState(null);
   const [mz, setMz] = useData('mizan');
   const pins = pinsOf(mz);
   const tabRef = useRef(tab);
@@ -143,7 +146,8 @@ export default function Mizan({ storageName }) {
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, []);
 
-  const go = (next) => {
+  const go = (next, at) => {
+    if (next === 'quran') setQuranAt(at ? { ...at, t: Date.now() } : null);
     if (!sec(next)) next = 'today';
     setApps(false);
     if (next === tabRef.current) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
@@ -180,6 +184,7 @@ export default function Mizan({ storageName }) {
     case 'timeline': page = <TimelineTab {...common} />; break;
     case 'plans': page = <Plans {...common} />; break;
     case 'deen': page = <Deen {...common} />; break;
+    case 'quran': page = <QuranTab {...common} open={quranAt} />; break;
     case 'wfo': page = <Embedded appId="wfo" onOpenApp={openApp} hero={<H motif="train" label="WFO planner" title="Office days," italic="planned ahead." sub="Twelve a month, and every train booked on time." />} />; break;
     case 'cricket': page = <Embedded appId="cricket" onOpenApp={openApp} hero={<H motif="cricket" label="Cricket · my batting" title="Every innings," italic="counted." sub="Runs, how you get out, and what to reflect on." />} />; break;
     case 'holdwise': page = <Embedded appId="holdwise" onOpenApp={openApp} hero={<H motif="coins" label="Holdwise" title="Your gold, silver" italic="& SIP." sub="Valued at today's Trichy rates." />} />; break;

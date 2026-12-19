@@ -9,6 +9,59 @@ import { Hero, Card, Ring, Pill, Stats, Bar, Check, Icon, uid, inr } from '../ui
 import { useNow } from '../Scene.jsx';
 import { useMizan, weekDays } from '../data.js';
 import { timesOn, nextPrayer, untilLabel, fmt, PRAYERS } from '../prayer.js';
+import { AFTER_SALAH, MOMENTS, momentsNow } from '../duas.js';
+
+// One dua: Arabic, transliteration, meaning, reference; a tap counter when it is said N times.
+function Dua({ d, open: startOpen = true }) {
+  const [n, setN] = useState(0);
+  const [open, setOpen] = useState(startOpen);
+  const done = d.n && n >= d.n;
+  const tap = () => { if (done) return; navigator.vibrate?.(n + 1 >= d.n ? [60, 40, 60] : 12); setN(n + 1); };
+  return (
+    <div className={'mz-dua' + (done ? ' done' : '')}>
+      <button className="mz-plain hd" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <b>{d.t}</b><span className="mz-muted">{d.ref}</span>
+      </button>
+      {open && (
+        <>
+          <p className="ar" lang="ar" dir="rtl">{d.ar}</p>
+          {d.tr && <p className="tr">{d.tr}</p>}
+          {d.m && <p className="m">{d.m}</p>}
+          {d.do?.length > 0 && <ul>{d.do.map((x) => <li key={x}>{x}</li>)}</ul>}
+          {d.n && (
+            <button className="mz-count" onClick={tap} onDoubleClick={() => setN(0)} aria-label={`Count, ${n} of ${d.n}`}>
+              <span>{done ? '✓' : n}</span><small>{done ? 'done' : `of ${d.n} · tap`}</small>
+            </button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function AdhkarSheet({ prayer, onClose, onOpenQuran }) {
+  const list = AFTER_SALAH.filter((d) => !d.only || !prayer || d.only.includes(prayer));
+  return (
+    <Sheet title={prayer ? `After ${prayer}` : 'After salah'} onClose={onClose}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {list.map((d) => <Dua key={d.id} d={d} />)}
+        <button className="mz-btn soft" onClick={onOpenQuran}>Open Ayat al-Kursi in the Qur'an</button>
+        <p className="mz-muted" style={{ textAlign: 'center' }}>Have a scholar you trust check the wording and references.</p>
+      </div>
+    </Sheet>
+  );
+}
+
+function DuasSheet({ onClose }) {
+  return (
+    <Sheet title="Duas for the day" onClose={onClose}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {MOMENTS.map((d) => <Dua key={d.id} d={d} open={false} />)}
+        <p className="mz-muted" style={{ textAlign: 'center' }}>From Hisn al-Muslim and the hadith collections named.</p>
+      </div>
+    </Sheet>
+  );
+}
 
 const LOOK = { on: ['On time', 'var(--t-green)', 'var(--d-green)'], late: ['Late', 'var(--t-orange)', 'var(--d-orange)'], missed: ['Missed', 'var(--t-red)', 'var(--d-red)'] };
 const CYCLE = { undefined: 'on', on: 'late', late: 'missed', missed: undefined };
@@ -32,7 +85,7 @@ function DonationSheet({ onClose, onSave }) {
   );
 }
 
-export default function Deen({ onSettings, onAdd }) {
+export default function Deen({ onSettings, onAdd, go }) {
   const now = useNow(30000);
   const today = todayISO(now);
   const [m, update, patch] = useMizan();
@@ -49,6 +102,11 @@ export default function Deen({ onSettings, onAdd }) {
   const prayedCount = PRAYERS.filter((p) => day[p] === 'on' || day[p] === 'late').length;
   const fajrStreak = (() => { let n = 0, d = day.Fajr === 'on' ? today : addDays(today, -1); while (deen.prayers[d]?.Fajr === 'on') { n += 1; d = addDays(d, -1); } return n; })();
   const setPrayer = (name, v) => patch('deen', (x) => ({ ...x, prayers: { ...x.prayers, [today]: { ...(x.prayers[today] || {}), [name]: v } } }));
+
+  const lastPrayed = [...PRAYERS].reverse().find((p) => day[p] === 'on' || day[p] === 'late') || '';
+  const [adhkar, setAdhkar] = useState(null);
+  const [duas, setDuas] = useState(false);
+  const nowDuas = momentsNow(t, now).map((id) => MOMENTS.find((x) => x.id === id)).filter(Boolean);
 
   // Qur'an
   const q = deen.quran;
@@ -94,7 +152,7 @@ export default function Deen({ onSettings, onAdd }) {
   const week = weekDays(today);
   return (
     <>
-      <Hero motif="mosque" label={`Deen · ${hijri(now)}`} title="Stay close," italic="every day." sub="Prayers, Qur'an, fasting, giving, and your blood donations." onSettings={onSettings} onAdd={onAdd} />
+      <Hero motif="mosque" label={`Deen · ${hijri(now)}`} title="Stay close," italic="every day." sub="Prayers, duas, Qur'an, fasting, giving, and your blood donations." onSettings={onSettings} onAdd={onAdd} />
 
       <Card icon="mosque" t="indigo" title="Prayers" sub={`${prayedCount} of 5 today${fajrStreak ? ` · Fajr on time ${fajrStreak} day${fajrStreak === 1 ? '' : 's'}` : ''}`}>
         <div style={{ borderRadius: 18, background: '#2C3A6B', color: '#EEF0FA', padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -121,6 +179,11 @@ export default function Deen({ onSettings, onAdd }) {
           })}
         </div>
         <p className="mz-muted">Tap to mark: on time → late → missed · sunrise {fmt(t.sunrise)} · {t.place}</p>
+        {lastPrayed && (
+          <button className="mz-btn" style={{ background: 'var(--s-teal)' }} onClick={() => setAdhkar(lastPrayed)}>
+            <Icon name="hand" size={16} color="#fff" />Adhkar after {lastPrayed}
+          </button>
+        )}
         <div style={{ display: 'grid', gridTemplateColumns: '52px repeat(7, minmax(0, 1fr))', gap: 4, alignItems: 'center', fontSize: 10, color: 'var(--muted)' }}>
           <span />{week.map((d) => <span key={d} style={{ textAlign: 'center' }}>{formatDate(d, { weekday: 'narrow' })}</span>)}
           {PRAYERS.map((p) => (
@@ -132,12 +195,23 @@ export default function Deen({ onSettings, onAdd }) {
         </div>
       </Card>
 
-      <Card icon="book" t="teal" title="Qur'an" sub={`Reading plan · ${q.perDay} pages a day`}>
+      <Card icon="hand" t="purple" title="Duas" sub="After salah, and for each moment of the day">
+        <button className="mz-row mz-plain" style={{ borderTop: 0 }} onClick={() => setAdhkar('')}>
+          <span className="mz-badge" style={{ background: 'var(--t-teal)' }}><Icon name="mosque" color="var(--s-teal)" /></span>
+          <div className="tx"><b>After salah</b><span>Istighfar, tasbih 33 · 33 · 33, Ayat al-Kursi, the last three surahs</span></div>
+          <Icon name="chev" size={16} color="#A3A9BD" />
+        </button>
+        {nowDuas.map((d) => <Dua key={d.id} d={d} open={false} />)}
+        <button className="mz-btn soft" onClick={() => setDuas(true)}>All {MOMENTS.length} duas for the day</button>
+      </Card>
+
+      <Card icon="book" t="teal" title="Qur'an" sub={`Reading plan · ${q.perDay} pages a day`}
+        right={<button className="mz-btn sm" style={{ background: 'var(--s-teal)' }} onClick={() => go('quran', m.quran.last || null)}>{m.quran.last ? 'Continue' : 'Read'}</button>}>
         <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
           <Ring pct={(q.page / 604) * 100} size={96} sw={9} t="teal"><span style={{ fontFamily: 'var(--mz-serif)', fontSize: 20 }}>{Math.round((q.page / 604) * 100)}%</span></Ring>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ fontFamily: 'var(--mz-serif)', fontSize: 20 }}>Page {q.page} of 604</span>
-            <span style={{ fontSize: 13, color: 'var(--muted)' }}>Juz {Math.min(30, Math.floor((q.page - 2) / 20) + 1)} · khatam by {formatDate(khatam, { day: 'numeric', month: 'short' })}</span>
+            <span style={{ fontSize: 13, color: 'var(--muted)' }}>Juz {Math.max(1, Math.min(30, Math.floor((q.page - 2) / 20) + 1))} · khatam by {formatDate(khatam, { day: 'numeric', month: 'short' })}</span>
             <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--d-teal)' }}>Today: {qToday} of {q.perDay} pages</span>
           </div>
         </div>
@@ -236,6 +310,8 @@ export default function Deen({ onSettings, onAdd }) {
       </Card>
 
       {sheet === 'blood' && <DonationSheet onClose={() => setSheet(null)} onSave={saveDonation} />}
+      {adhkar !== null && <AdhkarSheet prayer={adhkar} onClose={() => setAdhkar(null)} onOpenQuran={() => { setAdhkar(null); go('quran', { s: 2, a: 255 }); }} />}
+      {duas && <DuasSheet onClose={() => setDuas(false)} />}
     </>
   );
 }
