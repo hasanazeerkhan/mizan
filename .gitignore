@@ -1,0 +1,10 @@
+node_modules
+dist
+android/app/build
+android/build
+android/.gradle
+android/local.properties
+
+# CricHeroes import (scripts/cricheroes_import.py)
+sc-cache/
+cricket-import*.json

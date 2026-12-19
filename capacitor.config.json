@@ -1,0 +1,20 @@
+{
+  "appId": "com.hasan.mizan",
+  "appName": "Mizan",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#2C3A6B"
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_assist",
+      "iconColor": "#1E6B47"
+    },
+    "CapacitorSQLite": {
+      "androidIsEncryption": false
+    }
+  }
+}

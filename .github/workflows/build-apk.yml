@@ -1,0 +1,59 @@
+# Builds Mizan.apk in the cloud on every push to main (or when you press "Run workflow").
+# The APK is attached to a GitHub Release, so you get a download link for your phone.
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build web app and copy into Android
+        run: npm run build && npx cap sync android
+
+      - name: Build APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../Mizan.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mizan-apk
+          path: Mizan.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Mizan 1.0.${{ github.run_number }}
+          body: Install Mizan.apk on your phone. It sits beside Assist (different app) and updates itself on later installs, keeping your data. First time, import your Assist backup from Mizan settings.
+          files: Mizan.apk
+          make_latest: true
