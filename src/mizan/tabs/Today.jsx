@@ -13,6 +13,7 @@ import { portfolio } from '../../apps/holdwise/calc.js';
 import { Sheet, useToast } from '../../shell/ui.jsx';
 import { Hero, Card, Check, Icon, Pill, Bar, Stats, greeting, uid, tint, strong, deep } from '../ui.jsx';
 import { useNow } from '../Scene.jsx';
+import VerseCard from '../VerseCard.jsx';
 import { useMizan, habitsOf, streak, toggleIn, weekDays, toMin, nowMin, durLabel } from '../data.js';
 import { nextPrayer, untilLabel, placeOn, fmt } from '../prayer.js';
 
@@ -209,6 +210,8 @@ export default function Today({ onSettings, go, onAdd }) {
           </div>
         )}
       </div>
+
+      <VerseCard go={go} />
 
       <Card icon="clock" t="indigo" title="Your day" sub={`${blocks.length} blocks · ${durLabel(planned)} planned`}
         right={<button className="mz-btn sm" onClick={() => setSheet({})}>+ Block</button>}>

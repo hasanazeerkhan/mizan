@@ -444,3 +444,12 @@ body.mizan.tasks-ui .toast { border-radius: 14px; background: var(--ink); }
 .mz-habit-edit { display: flex; gap: 8px; align-items: flex-start; border-radius: 18px; padding: 10px; }
 .mz-habit-edit .mz-input { background: #fff; height: 40px; }
 .mz-habit-edit .mz-input.emoji { width: 48px; flex: 0 0 48px; text-align: center; font-size: 20px; padding: 0; }
+
+/* Verse of the day */
+.mz-verse { background: linear-gradient(160deg, #FFFFFF 0%, #EEF7F6 100%); gap: 10px; }
+.mz-verse-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.mz-verse-head .ref { font-size: 12px; font-weight: 600; color: var(--d-teal); }
+.mz-verse .ar { font-family: 'Amiri Quran', serif; font-size: 26px; line-height: 2; margin: 0; text-align: right; color: var(--ink); }
+.mz-verse .en { margin: 0; font-family: var(--mz-serif); font-size: 17px; line-height: 1.5; color: #2C3350; }
+.mz-verse .ta { margin: 0; font-size: 13.5px; line-height: 1.6; color: #4A5470; }
+.mz-verse .mz-btn { align-self: flex-start; }

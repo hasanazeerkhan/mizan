@@ -33,7 +33,7 @@ export const DEFAULTS = {
   meta: { version: 1, lastAutoBackup: null, lastBackupFile: null },
   // Mizan's own tabs (Today, Deen, Health, Plans, Library, Journal).
   mizan: {
-    version: 1, notify: false, importedAt: null, pinned: ['tasks', 'wfo', 'deen'], quran: { last: null, marks: [], notes: {}, set: { wbw: true, wl: 'en', en: true, ta: false, size: 30 } },
+    version: 1, notify: false, importedAt: null, pinned: ['tasks', 'wfo', 'deen'], prayerCard: false, quran: { last: null, marks: [], notes: {}, set: { wbw: true, wl: 'en', en: true, ta: false, size: 30 } },
     blocks: {}, top: {}, habits: null, habitLog: {}, mood: {}, notes: [], closed: {},
     deen: { prayers: {}, method: 'Karachi', school: 'shafi', quran: { page: 1, perDay: 5, log: {} }, fasts: {}, sadaqah: [], sadaqahGoal: 3000 },
     health: { water: {}, waterGoal: 8, steps: {}, stepGoal: 8000, workouts: null, gymLog: {}, sleep: { bed: '23:00', wake: '06:30', log: {} }, plate: {}, meals: {}, grocery: [] },

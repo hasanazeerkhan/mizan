@@ -30,11 +30,18 @@ async function start() {
     await syncWifeReminders().catch((e) => console.error('Khadeeja reminder sync failed', e));
     await syncTasks().catch((e) => console.error('Tasks sync failed', e));
   };
+  // Answers given on the lock-screen prayer card come into Deen, then the card is rebuilt.
+  const card = async () => {
+    const { takeCardMarks, syncPrayerCard } = await import('./mizan/prayerCard.js');
+    await takeCardMarks();
+    await syncPrayerCard();
+  };
   backup();
   reminders();
+  card();
   if (isNative()) {
     const { App: CapApp } = await import('@capacitor/app');
-    CapApp.addListener('resume', () => { backup(); reminders(); });
+    CapApp.addListener('resume', () => { backup(); reminders(); card(); });
   }
 }
 

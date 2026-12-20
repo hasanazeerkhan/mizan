@@ -66,6 +66,11 @@ export default function SettingsSheet({ onClose, storageName }) {
         </div>
 
         <div className="mz-row">
+          <div className="tx"><b>Prayer card on the lock screen</b><span>Next prayer and "Have you prayed?" with On time / Late / Missed. Works even while Assist is installed.</span></div>
+          <Switch on={!!m.prayerCard} onChange={(on) => { update((d) => ({ ...d, prayerCard: on })); toast(on ? 'Prayer card on: look at your lock screen' : 'Prayer card off'); }} label="Prayer card on the lock screen" />
+        </div>
+
+        <div className="mz-row">
           <div className="tx"><b>Prayer times</b><span>Calculation method</span></div>
           <select className="mz-input" style={{ width: 150 }} value={m.deen.method} onChange={(e) => patch('deen', (x) => ({ ...x, method: e.target.value }))}>
             <option value="Karachi">Karachi</option><option value="MuslimWorldLeague">Muslim World League</option><option value="Egyptian">Egyptian</option><option value="UmmAlQura">Umm al-Qura</option>

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Sheet, useToast } from '../../shell/ui.jsx';
 import { todayISO } from '../../core/dates.js';
 import { Hero, Icon } from '../ui.jsx';
+import VerseCard from '../VerseCard.jsx';
 import { useMizan } from '../data.js';
 import { loadIndex, loadSura, JUZ, BISMILLAH, arNum, verseUrl, wordUrl, playAudio, stopAudio } from '../quran.js';
 
@@ -24,6 +25,7 @@ function SurahList({ idx, q, onOpen, onSettings }) {
   return (
     <>
       <Hero motif="mushaf" label="Qur'an" title="Read," italic="word by word." sub="Arabic with English and Tamil meanings under every word." onSettings={onSettings} />
+      <VerseCard tamil go={(_, at) => onOpen(at.s, at.a)} />
       {q.last && (
         <section className="mz-card">
           <button className="mz-row mz-plain" style={{ borderTop: 0 }} onClick={() => onOpen(q.last.s, q.last.a)}>

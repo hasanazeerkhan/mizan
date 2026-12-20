@@ -6,6 +6,7 @@ import { useData } from '../core/store.js';
 import { APPS } from '../registry.js';
 import { ToastProvider, hasOpenSheet, CurrentApp, EmbedCtx, Sheet } from '../shell/ui.jsx';
 import { Hero, Icon, tint, strong } from './ui.jsx';
+import { syncPrayerCard } from './prayerCard.js';
 import SettingsSheet from './SettingsSheet.jsx';
 import QuickAdd from './QuickAdd.jsx';
 import './mizan.css';
@@ -139,6 +140,8 @@ export default function Mizan({ storageName }) {
   const [quranAt, setQuranAt] = useState(null);
   const [mz, setMz] = useData('mizan');
   const pins = pinsOf(mz);
+  // Keep the lock-screen prayer card in step with Deen's marks, the switch and the prayer settings.
+  useEffect(() => { syncPrayerCard(); }, [mz?.prayerCard, mz?.deen?.prayers, mz?.deen?.method, mz?.deen?.school]);
   const tabRef = useRef(tab);
   tabRef.current = tab;
 
